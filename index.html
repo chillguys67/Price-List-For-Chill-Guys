@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Modern Price List</title>
+
+  <!-- Google fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #0f1724;
+      --accent: #6ee7b7;
+      --muted: #9aa4b2;
+      --danger: #ff4d4f;
+      --line: rgba(255,255,255,0.06);
+    }
+    html,body{
+      margin:0;
+      height:100%;
+      width:100%;
+      background:linear-gradient(180deg,var(--bg) 0%, #071029 100%);
+      font-family:"Inter",system-ui,sans-serif;
+      color:#e6eef6;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .app{
+      width:100%;
+      max-width:900px;
+      padding:20px;
+      box-sizing:border-box;
+    }
+    .card{
+      width:100%;
+      background:rgba(255,255,255,0.02);
+      border-radius:14px;
+      padding:22px;
+      box-shadow:0 10px 30px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .top-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:12px;
+    }
+    .title h1{
+      font-family:"Poppins";
+      font-size:clamp(18px,2.6vw,26px);
+      margin:0;
+      font-weight:600;
+      color:var(--accent);
+    }
+    .add-btn{
+      width:42px;
+      height:42px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.05);
+      cursor:pointer;
+      font-weight:600;
+      color:var(--accent);
+      font-size:22px;
+    }
+    .price-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      padding:8px 6px 10px;
+    }
+    .line{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:12px 6px;
+      border-radius:8px;
+    }
+    .line+.line{border-top:1px solid var(--line);}
+    .cat-name{
+      font-weight:600;
+      font-family:"Poppins";
+      font-size:clamp(14px,2.4vw,20px);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .price{
+      font-weight:600;
+      font-size:clamp(13px,2.2vw,18px);
+      min-width:110px;
+      text-align:right;
+    }
+    .admin{display:none;margin-top:12px;border-top:1px dashed rgba(255,255,255,0.05);padding-top:12px;}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    select,input[type="text"],input[type="number"]{
+      background:rgba(255,255,255,0.02);
+      color:inherit;
+      border:1px solid rgba(255,255,255,0.05);
+      padding:10px 12px;
+      border-radius:8px;
+      font-size:14px;
+    }
+    .reprice{width:110px;}
+    .apply,.rename-btn,.log-btn{
+      padding:10px 12px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      background:linear-gradient(90deg,#0ea5a5,#60a5fa);
+      color:white;
+      font-weight:600;
+    }
+    .x-btn{
+      width:42px;height:42px;border-radius:8px;background:var(--danger);
+      display:flex;align-items:center;justify-content:center;color:white;
+      font-weight:800;border:none;cursor:pointer;
+    }
+    .add-menu{
+      position:fixed;
+      top:18%;
+      right:18%;
+      width:320px;
+      max-width:90%;
+      background:rgba(255,255,255,0.05);
+      border-radius:12px;
+      padding:14px;
+      display:none;
+      z-index:50;
+    }
+    .add-menu h3{margin:0 0 8px;font-size:16px;color:var(--accent);font-family:Poppins;}
+    .add-menu .log-btn{margin-top:8px;width:100%;background:var(--danger);}
+    .msg{font-size:13px;color:var(--muted);}
+    .invis-redirect{position:fixed;left:0;right:0;bottom:0;height:48px;background:transparent;border:none;z-index:40;cursor:pointer;}
+
+    /* Responsive adjustments */
+    @media (orientation:landscape) {
+      .app { max-width:1000px; }
+      .cat-name { font-size:clamp(14px,1.8vw,20px); }
+      .price { font-size:clamp(13px,1.8vw,18px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="top-bar">
+        <h1>Price List</h1>
+        <button id="showAdd" class="add-btn">+</button>
+      </div>
+      <div id="mainView"><div class="price-list" id="priceList"></div></div>
+      <div id="adminView" class="admin">
+        <div class="row">
+          <select id="catSelect"></select>
+          <input id="repriceInput" class="reprice" type="number" placeholder="New $ price" min="0" step="0.01" />
+          <button id="applyReprice" class="apply">Apply</button>
+          <button id="removeBtn" class="x-btn">✕</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="renameInput" type="text" placeholder="Rename selected category" />
+          <button id="renameBtn" class="rename-btn">Rename</button>
+          <span id="adminMsg" class="msg"></span>
+        </div>
+      </div>
+      <div id="addMenu" class="add-menu">
+        <h3>Add new category</h3>
+        <input id="newCatName" type="text" placeholder="Category name" style="width:100%;"/>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <input id="newCatPrice" type="number" placeholder="Price ($)" style="flex:1;"/>
+          <button id="addConfirm" class="apply">Add</button>
+        </div>
+        <button id="logBtn" class="log-btn">Log</button>
+      </div>
+    </div>
+  </div>
+  <button id="invisRedirect" class="invis-redirect"></button>
+
+<script>
+  const STORAGE_KEY='priceList_v1';
+  const defaultData=[
+    { name:'Single Game Token', price:2.00 },
+    { name:'Double Game Combo', price:3.00 },
+    { name:'Pokémon or Footy Trading Cards', price:1.50 },
+    { name:'Jibbitz Charms & Soccer Stickers', price:1.00 },
+    { name:'Orbeez Squishies & Soccer Squishies', price:2.00 },
+    { name:'Mini Soccer Ball Spinner', price:2.00 },
+    { name:'Pocket Soccer Maze', price:1.00 },
+    { name:'Pokémon Card Box Set', price:5.00 },
+    { name:'Pokémon Collector’s Book', price:4.50 }
+  ];
+  function loadData(){try{const raw=localStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):defaultData.slice();}catch{return defaultData.slice();}}
+  function saveData(d){localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}
+  let data=loadData();
+  const priceListEl=document.getElementById('priceList');
+  const catSelect=document.getElementById('catSelect');
+  const repriceInput=document.getElementById('repriceInput');
+  const applyReprice=document.getElementById('applyReprice');
+  const removeBtn=document.getElementById('removeBtn');
+  const renameInput=document.getElementById('renameInput');
+  const renameBtn=document.getElementById('renameBtn');
+  const adminMsg=document.getElementById('adminMsg');
+  const adminView=document.getElementById('adminView');
+  const addMenu=document.getElementById('addMenu');
+  const showAdd=document.getElementById('showAdd');
+  const newCatName=document.getElementById('newCatName');
+  const addConfirm=document.getElementById('addConfirm');
+  const newCatPrice=document.getElementById('newCatPrice');
+  const logBtn=document.getElementById('logBtn');
+  const invisRedirect=document.getElementById('invisRedirect');
+
+  function renderList(){
+    priceListEl.innerHTML='';
+    populateSelect();
+    data.forEach(item=>{
+      const row=document.createElement('div');
+      row.className='line';
+      const name=document.createElement('div');name.className='cat-name';name.textContent=item.name;
+      const price=document.createElement('div');price.className='price';price.textContent='$'+item.price.toFixed(2);
+      row.appendChild(name);row.appendChild(price);priceListEl.appendChild(row);
+    });
+  }
+  function populateSelect(){
+    catSelect.innerHTML='';
+    data.forEach((it,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=it.name;catSelect.appendChild(opt);});
+  }
+  function redirectWithMessage(msg){
+    adminMsg.textContent=msg+' Redirecting...';
+    setTimeout(()=>{showMain();adminMsg.textContent='';},2000);
+  }
+
+  applyReprice.addEventListener('click',()=>{
+    const idx=parseInt(catSelect.value);
+    if(!data[idx])return;
+    const val=parseFloat(repriceInput.value);
+    if(!isNaN(val)){
+      data[idx].price=val;saveData(data);renderList();
+      redirectWithMessage('Price updated');
+      repriceInput.value='';
+    }
+  });
+  removeBtn.addEventListener('click',()=>{
+    const idx=parseInt(catSelect.value);if(!data[idx])return;
+    const removed=data.splice(idx,1)[0];saveData(data);renderList();
+    redirectWithMessage(`Removed "${removed.name}"`);
+  });
+  renameBtn.addEventListener('click',()=>{
+    const idx=parseInt(catSelect.value);if(!data[idx])return;
+    const newName=renameInput.value.trim();if(!newName)return;
+    const old=data[idx].name;data[idx].name=newName;saveData(data);renderList();
+    redirectWithMessage(`Renamed "${old}" → "${newName}"`);
+  });
+  function showAdmin(){adminView.style.display='block';populateSelect();}
+  function showMain(){adminView.style.display='none';addMenu.style.display='none';}
+  
+  // Toggle Add Menu with +
+  showAdd.addEventListener('click',()=>{
+    if(addMenu.style.display==='block'){
+      addMenu.style.display='none';
+    } else {
+      addMenu.style.display='block';
+      newCatName.focus();
+    }
+  });
+
+  addConfirm.addEventListener('click',()=>{
+    const name=newCatName.value.trim();const price=parseFloat(newCatPrice.value)||0;
+    if(!name)return;
+    data.push({name,price});saveData(data);renderList();
+    newCatName.value='';newCatPrice.value='';
+    redirectWithMessage(`Added "${name}"`);
+  });
+  logBtn.addEventListener('click',()=>{alert('Log recorded');addMenu.style.display='none';});
+  invisRedirect.addEventListener('click',()=>{showAdmin();});
+  renderList();
+</script>
+</body>
+</html>
